@@ -1,11 +1,11 @@
 :root {
-  --bg-main: #1C1F1C;
-  --bg-card: #292D29;
-  --bg-secondary: #3A403A;
-  --green-primary: #86BC25;
-  --green-hover: #75a51f;
-  --text-primary: #F3F5F2;
-  --text-secondary: #A5ADA5;
+  --bg-main: #0b1020;
+  --bg-card: #272735;
+  --bg-secondary: #393842;
+  --green-primary: #8B5CF6;
+  --green-hover: #38bdf8;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
 }
 
 * {
@@ -21,8 +21,8 @@ body {
 }
 
 button {
-  background-color: var(--green-primary);
-  color: #111411;s
+  background-color: var(--purple-primary);
+  color: #ffffff;
   border: none;
   padding: 8px 16px;
   border-radius: 6px;
@@ -31,7 +31,7 @@ button {
 }
 
 button:hover {
-  background-color: var(--green-hover);
+  background-color: var(--purple-hover);
 }
 
 pre {
