@@ -96,8 +96,6 @@ DB_PASSWORD=your_password_here
 DB_NAME=Insyra_db
 ```
 
-> **Important:** Never commit `database/credentials.env` or real passwords to GitHub. It is already listed in `.gitignore`.
-
 ### 4. Install Frontend dependencies
 
 ```bash
