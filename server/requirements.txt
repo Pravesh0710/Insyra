@@ -1,6 +1,7 @@
 fastapi
 uvicorn
+pandas
 numpy
 python-multipart
-open pyxl
+openpyxl
 scikit-learn
