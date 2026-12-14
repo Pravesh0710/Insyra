@@ -93,29 +93,57 @@ function App() {
     }
   };
 
-  const handleClean = async () => {
-    if (!filename) return;
-    setLoadingAction("clean");
-    setStatus({ type: "info", text: "Cleaning dataset..." });
+  
+const handleClean = async () => {
+  if (!filename) return;
+
+  setLoadingAction("clean");
+  setStatus({ type: "info", text: "Cleaning dataset..." });
+
+  try {
+    const res = await fetch(
+      `${API_URL}/clean/${encodeURIComponent(filename)}`,
+      { method: "POST" }
+    );
+
+    const responseText = await res.text();
+
+    let data;
 
     try {
-      const res = await fetch(`${API_URL}/clean/${encodeURIComponent(filename)}`, {
-        method: "POST",
-      });
-      const data = await res.json();
-
-      if (!res.ok || data.error) {
-        setStatus({ type: "error", text: data.error || data.detail || "Cleaning failed." });
-      } else {
-        setCleanResult(data);
-        setStatus({ type: "success", text: "Dataset cleaned successfully!" });
-      }
+      data = JSON.parse(responseText);
     } catch {
-      setStatus({ type: "error", text: "Failed to run cleaning on the server." });
-    } finally {
-      setLoadingAction("");
+      throw new Error(
+        `Server returned invalid response (${res.status}): ${responseText.slice(0, 300)}`
+      );
     }
-  };
+
+    if (!res.ok || data.error) {
+      throw new Error(
+        data.detail || data.error || "Cleaning failed."
+      );
+    }
+
+    setCleanResult(data);
+
+    setStatus({
+      type: "success",
+      text: "Dataset cleaned successfully!"
+    });
+
+  } catch (error) {
+    console.error("Cleaning error:", error);
+
+    setStatus({
+      type: "error",
+      text: error.message || "Cleaning failed."
+    });
+
+  } finally {
+    setLoadingAction("");
+  }
+};
+
 
   const isBusy = Boolean(loadingAction);
   const missingEntries = Object.entries(profile?.missing_values?.by_column || {}).filter(([col]) =>

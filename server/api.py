@@ -39,8 +39,10 @@ def upload_file(file: UploadFile = File(...)):
             shutil.copyfileobj(file.file, f)
         return {"message": "File uploaded!", "filename": safe_name}
     else:
-        raise FastAPI.Exception(status_code=400, detail="Unsupported file format")
-
+        raise HTTPException(
+        status_code=400,
+        detail="Unsupported file format"
+        )
 # Profile file route (returns profiler JSON)
 @app.get("/profile/{filename}")
 
