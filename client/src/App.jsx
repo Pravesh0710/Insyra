@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./App.css";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
 function formatBytes(bytes) {
   if (!bytes && bytes !== 0) return "—";
@@ -64,7 +64,7 @@ function App() {
         setStatus({ type: "error", text: data.detail || data.error || "Upload failed." });
       }
     } catch {
-      setStatus({ type: "error", text: "Could not reach the Insyra API server at http://localhost:8000." });
+      setStatus({ type: "error", text: `Could not reach the Insyra API server at ${API_URL}.` });
     } finally {
       setLoadingAction("");
     }
@@ -134,9 +134,14 @@ const handleClean = async () => {
   } catch (error) {
     console.error("Cleaning error:", error);
 
+    const message =
+      error?.message === "Failed to fetch"
+        ? `Could not reach ${API_URL}/clean or the server returned an error without CORS headers.`
+        : error?.message || "Cleaning failed.";
+
     setStatus({
       type: "error",
-      text: error.message || "Cleaning failed."
+      text: message
     });
 
   } finally {
@@ -214,7 +219,7 @@ const handleClean = async () => {
           {filename && (
             <>
               <button className="btn-secondary" onClick={handleProfile} disabled={isBusy}>
-                {loadingAction === "Analyze Dataset" ? "Analyzing..." : "Analyze Data"}
+                {loadingAction === "profile" ? "Analyzing..." : "Analyze Data"}
               </button>
               <button className="btn-success" onClick={handleClean} disabled={isBusy}>
                 {loadingAction === "clean" ? "Cleaning..." : "Clean Data"}

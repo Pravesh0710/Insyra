@@ -33,7 +33,7 @@ def get_dataset_overview(df):
 
 def get_column_types(df):
     numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
-    categorical_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
+    categorical_cols = df.select_dtypes(include=['object', 'category', 'string']).columns.tolist()
     boolean_cols = df.select_dtypes(include=['bool']).columns.tolist()
     datetime_cols = df.select_dtypes(include=['datetime', 'datetimetz']).columns.tolist()
     
@@ -106,7 +106,7 @@ def get_numerical_summary(df):
 
 def get_categorical_summary(df, top_n=5):
     """Compute cardinality and top frequent categories for categorical columns."""
-    categorical_df = df.select_dtypes(include=['object', 'category'])
+    categorical_df = df.select_dtypes(include=['object', 'category', 'string'])
     summary = {}
     
     for col in categorical_df.columns:

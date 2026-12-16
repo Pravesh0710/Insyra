@@ -32,11 +32,12 @@ def handle_missing_values(df, drop_threshold=50):
             cleaned_df = cleaned_df.drop(columns=[col])
             continue
 
-        # numeric columns -> fill with median
-        if np.issubdtype(cleaned_df[col].dtype, np.number):
+        # numeric columns (excluding bool) -> fill with median
+        if pd.api.types.is_numeric_dtype(cleaned_df[col]) and not pd.api.types.is_bool_dtype(cleaned_df[col]):
             median_val = cleaned_df[col].median()
-            cleaned_df[col] = cleaned_df[col].fillna(median_val)
-            print(f"Filled missing in '{col}' (numeric) with median: {round(median_val, 2)}")
+            if pd.notna(median_val):
+                cleaned_df[col] = cleaned_df[col].fillna(median_val)
+                print(f"Filled missing in '{col}' (numeric) with median: {round(float(median_val), 2)}")
 
         # text/categorical columns -> fill with mode
         else:
@@ -53,7 +54,7 @@ def handle_missing_values(df, drop_threshold=50):
 
 def clean_text_columns(df, make_lowercase=True):
     df_clean = df.copy()
-    text_cols = df_clean.select_dtypes(include=['object']).columns
+    text_cols = df_clean.select_dtypes(include=['object', 'string']).columns
 
     for col in text_cols:
         # preserve true missing values while cleaning string values

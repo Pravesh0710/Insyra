@@ -1,7 +1,8 @@
 import os
 import shutil
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from server.profiler import generate_profile_report
 from server.cleaner import clean_dataset
@@ -19,6 +20,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Return JSON 500 with CORS headers so browsers see the error instead of Failed to fetch."""
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Internal server error: {str(exc)}"},
+        headers={"Access-Control-Allow-Origin": "*"},
+    )
 
 # Simple test route
 @app.get("/")
@@ -45,9 +56,9 @@ def upload_file(file: UploadFile = File(...)):
         )
 # Profile file route (returns profiler JSON)
 @app.get("/profile/{filename}")
-
 def get_profile(filename: str):
-    file_path = f"uploads/{filename}"
+    safe_name = os.path.basename(filename)
+    file_path = os.path.join("uploads", safe_name)
     if not os.path.exists(file_path):
         return {"error": "File not found"}
     report = generate_profile_report(file_path)
@@ -56,8 +67,11 @@ def get_profile(filename: str):
 # Clean file route (cleans and saves to 'cleaned files')
 @app.post("/clean/{filename}")
 def clean_file(filename: str):
-    file_path = f"uploads/{filename}"
+    safe_name = os.path.basename(filename)
+    file_path = os.path.join("uploads", safe_name)
     if not os.path.exists(file_path):
         return {"error": "File not found"}
     result = clean_dataset(file_path, output_dir="cleaned files")
+    if result is None:
+        raise HTTPException(status_code=500, detail="Failed to load or clean dataset")
     return {"message": "File cleaned!", "result": result}
